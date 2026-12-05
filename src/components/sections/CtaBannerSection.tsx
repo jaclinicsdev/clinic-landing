@@ -1,22 +1,57 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, CheckCircle2, Phone } from "lucide-react";
 import { CONTACT_CONFIG } from "@/lib/constants";
 import { BRAND } from "@/lib/brand";
+import { LazyCrossCanvas } from "@/components/three/LazyCrossCanvas";
+import type { CrossSceneState } from "@/components/three/crossScene";
+import { gsap } from "@/lib/gsap";
 
 export function CtaBannerSection() {
+  const bannerRef = useRef<HTMLDivElement>(null);
+  // Começa espalhado; a rolagem junta as partículas na cruz.
+  const sceneState = useRef<CrossSceneState>({ progress: 1 });
+
+  useEffect(() => {
+    const banner = bannerRef.current;
+    if (!banner) return;
+    const state = sceneState.current;
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.fromTo(
+        state,
+        { progress: 1 },
+        {
+          progress: 0,
+          ease: "none",
+          scrollTrigger: { trigger: banner, start: "top bottom", end: "center 55%", scrub: 0.8 },
+        },
+      );
+    });
+    mm.add("(prefers-reduced-motion: reduce)", () => {
+      state.progress = 0;
+    });
+    return () => mm.revert();
+  }, []);
+
   return (
     <section className="py-12 md:py-16 lg:py-20 bg-ja-surface relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
+          ref={bannerRef}
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
           className="bg-ja-brand rounded-2xl p-8 sm:p-14 text-white relative overflow-hidden text-center max-w-5xl mx-auto"
         >
+          <div className="absolute inset-0 bg-grid-pattern-dark opacity-40 pointer-events-none" />
+          <div className="absolute inset-0 pointer-events-none opacity-60">
+            <LazyCrossCanvas stateRef={sceneState} layout="banner" className="w-full h-full block" />
+          </div>
+          <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,rgba(13,59,68,0.55),transparent_70%)]" />
           <div className="relative z-10 max-w-3xl mx-auto space-y-6">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/8 text-white/75 text-xs font-medium border border-white/12">
               Comece a transformar sua clínica hoje mesmo

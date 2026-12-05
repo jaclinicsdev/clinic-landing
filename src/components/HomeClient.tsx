@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { ScrollTrigger } from "@/lib/gsap";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ScrollProgressBar } from "@/components/layout/ScrollProgressBar";
@@ -40,6 +41,25 @@ export function HomeClient({ precos, precosAnuais, adicionais, testeInicial, nom
   const [planoTeste, setPlanoTeste] = useState<PlanoComercial["codigo"] | undefined>(
     planoValido(testeInicial) ? testeInicial : undefined,
   );
+  // FAQ abrindo, fontes e planos carregando mudam a altura da página:
+  // recalcula os gatilhos de rolagem para as animações 3D não saírem do lugar.
+  useEffect(() => {
+    let timer = 0;
+    let lastHeight = document.body.scrollHeight;
+    const observer = new ResizeObserver(() => {
+      const height = document.body.scrollHeight;
+      if (height === lastHeight) return;
+      lastHeight = height;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => ScrollTrigger.refresh(), 200);
+    });
+    observer.observe(document.body);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(timer);
+    };
+  }, []);
+
   const openDemo = () => {
     setPlanoTeste(undefined);
     setDemoModalOpen(true);

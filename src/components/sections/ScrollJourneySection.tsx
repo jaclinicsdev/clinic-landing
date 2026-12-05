@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   MessageSquare,
@@ -13,6 +14,39 @@ import {
 
 export function ScrollJourneySection() {
   const [activeStep, setActiveStep] = useState(0);
+  const cardsRef = useRef<HTMLDivElement>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
+
+  // Desktop: o passo ativo acompanha a rolagem e o painel gira levemente em 3D.
+  useEffect(() => {
+    const cards = cardsRef.current;
+    if (!cards) return;
+    const mm = gsap.matchMedia();
+    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+      const items = Array.from(cards.querySelectorAll<HTMLElement>("[data-step]"));
+      items.forEach((item, index) => {
+        ScrollTrigger.create({
+          trigger: item,
+          start: "top 55%",
+          end: "bottom 55%",
+          onToggle: (self) => {
+            if (self.isActive) setActiveStep(index);
+          },
+        });
+      });
+      gsap.fromTo(
+        previewRef.current,
+        { rotateX: 8, rotateY: 10 },
+        {
+          rotateX: -4,
+          rotateY: -6,
+          ease: "none",
+          scrollTrigger: { trigger: cards, start: "top bottom", end: "bottom top", scrub: 1 },
+        },
+      );
+    });
+    return () => mm.revert();
+  }, []);
 
   const steps = [
     {
@@ -139,7 +173,7 @@ export function ScrollJourneySection() {
   ];
 
   return (
-    <section className="py-12 md:py-16 lg:py-20 bg-ja-surface text-ja-ink relative overflow-hidden border-t border-ja-line">
+    <section className="py-12 md:py-16 lg:py-20 bg-ja-surface text-ja-ink relative overflow-clip border-t border-ja-line">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-12">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-ja-card text-ja-teal border border-ja-line text-xs font-bold uppercase tracking-wider mb-3">
@@ -154,9 +188,9 @@ export function ScrollJourneySection() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center max-w-6xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center lg:items-start max-w-6xl mx-auto">
           {/* Step Selector Column - Clean Light Cards */}
-          <div className="lg:col-span-6 space-y-4">
+          <div ref={cardsRef} className="lg:col-span-6 space-y-4 lg:space-y-6 lg:py-[12vh]">
             {steps.map((step, index) => {
               const Icon = step.icon;
               const isActive = activeStep === index;
@@ -164,6 +198,7 @@ export function ScrollJourneySection() {
               return (
                 <motion.div
                   key={step.title}
+                  data-step={index}
                   onClick={() => setActiveStep(index)}
                   className={`p-6 rounded-3xl border cursor-pointer transition-all duration-300 ${
                     isActive
@@ -197,9 +232,18 @@ export function ScrollJourneySection() {
           </div>
 
           {/* Interactive Screen Preview Column - High-Impact Dark Cockpit Frame */}
-          <div className="lg:col-span-6 lg:sticky lg:top-32">
-            <div className="bg-ja-brand rounded-2xl p-6 sm:p-8 border border-white/10 relative overflow-hidden text-white">
+          <div className="lg:col-span-6 lg:sticky lg:top-32 [perspective:1200px]">
+            <div
+              ref={previewRef}
+              className="bg-ja-brand rounded-2xl p-6 sm:p-8 border border-white/10 relative overflow-hidden text-white shadow-[0_30px_80px_-30px_rgba(13,59,68,0.55)] will-change-transform"
+            >
               <div className="absolute top-0 right-0 w-64 h-64 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
+              <div className="absolute left-0 top-0 h-0.5 w-full bg-white/10">
+                <div
+                  className="h-full bg-emerald-400 transition-[width] duration-500"
+                  style={{ width: `${((activeStep + 1) / steps.length) * 100}%` }}
+                />
+              </div>
 
               <div className="flex items-center justify-between pb-4 mb-5 border-b border-teal-800/60">
                 <div className="flex items-center gap-2">
