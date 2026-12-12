@@ -79,15 +79,30 @@ function dataHora(iso: string) {
   );
 }
 
-function Cartao({ titulo, valor, detalhe, destaque = false }: { titulo: string; valor: string; detalhe: string; destaque?: boolean }) {
+function Cartao({
+  titulo,
+  valor,
+  detalhe,
+  destaque = false,
+  largo = false,
+}: {
+  titulo: string;
+  valor: string;
+  detalhe: string;
+  destaque?: boolean;
+  /** Ocupa a linha inteira no celular. */
+  largo?: boolean;
+}) {
   return (
     <article
-      className={`rounded-2xl border p-5 ${destaque ? "border-ja-teal bg-ja-teal text-white" : "border-ja-line bg-ja-card"}`}
+      className={`rounded-2xl border p-4 sm:p-5 ${largo ? "col-span-2 lg:col-span-1" : ""} ${
+        destaque ? "border-ja-teal bg-ja-teal text-white" : "border-ja-line bg-ja-card"
+      }`}
     >
       <p className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${destaque ? "text-white/80" : "text-ja-muted"}`}>
         {titulo}
       </p>
-      <p className="mt-2 text-2xl font-bold tracking-tight tabular-nums">{valor}</p>
+      <p className="mt-2 text-xl font-bold tracking-tight tabular-nums sm:text-2xl">{valor}</p>
       <p className={`mt-1 text-xs ${destaque ? "text-white/80" : "text-ja-muted"}`}>{detalhe}</p>
     </article>
   );
@@ -135,14 +150,19 @@ export default async function PainelParceiro({ params }: { params: Promise<{ tok
         </p>
       ) : null}
 
-      <section className={`mt-6 grid gap-3 sm:grid-cols-2 ${temComissao ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+      <section className={`mt-6 grid grid-cols-2 gap-3 ${temComissao ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
         <Cartao titulo="Vendas" valor={r.vendas.toLocaleString("pt-BR")} detalhe="Clínicas que já pagaram com o cupom" />
         <Cartao
           titulo="Em vigor"
           valor={r.emVigor.toLocaleString("pt-BR")}
           detalhe={r.pausadas > 0 ? `${r.pausadas} pausada(s) · ${r.encerradas} encerrada(s)` : `${r.encerradas} encerrada(s)`}
         />
-        <Cartao titulo="Mensalidade em vigor" valor={reais(r.mensalEmVigor)} detalhe="O que essas clínicas pagam por mês" />
+        <Cartao
+          titulo="Mensalidade em vigor"
+          valor={reais(r.mensalEmVigor)}
+          detalhe="O que essas clínicas pagam por mês"
+          largo={!temComissao}
+        />
         {temComissao ? (
           <Cartao
             titulo="Sua comissão no mês"
