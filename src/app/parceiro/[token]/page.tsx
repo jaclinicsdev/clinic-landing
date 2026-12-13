@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { MolduraAssinatura } from "@/components/assinatura/moldura";
 import { reais, urlApi } from "@/lib/planos-publicos";
 
+import { GraficoSituacao, GraficoVendasPorMes } from "./graficos";
+
 /** O link é secreto: fora do Google e sem vazar o endereço para outros sites. */
 export const metadata: Metadata = {
   title: "Painel do parceiro | J.A. Clinics",
@@ -172,6 +174,13 @@ export default async function PainelParceiro({ params }: { params: Promise<{ tok
           />
         ) : null}
       </section>
+
+      {r.vendas > 0 ? (
+        <section className="mt-6 grid gap-3 lg:grid-cols-3" aria-label="Gráficos">
+          <GraficoVendasPorMes vendas={r.clinicas} agora={new Date(r.geradoEm)} />
+          <GraficoSituacao emVigor={r.emVigor} pausadas={r.pausadas} encerradas={r.encerradas} />
+        </section>
+      ) : null}
 
       <section className="mt-6 overflow-hidden rounded-2xl border border-ja-line bg-ja-card">
         <div className="border-b border-ja-line px-5 py-4">
